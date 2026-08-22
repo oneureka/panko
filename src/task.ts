@@ -20,7 +20,7 @@ export class Task {
 
   constructor(config: Config) {
     this.name = config.name
-    this.about = config.about
+    this.about = config.about ?? ''
     this.commands = {}
     this.aliasMap = {}
   }

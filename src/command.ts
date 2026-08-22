@@ -31,7 +31,7 @@ export class Command {
 
   constructor(config: Config) {
     this.name = config.name
-    this.about = config.about
+    this.about = config.about ?? ''
     this.aliases = config.aliases ?? []
     this.options = config.options ?? []
     this.handler = config.handler
@@ -40,7 +40,7 @@ export class Command {
   merge(opts: Opts) {
     for (const option of this.options) {
       if (option.name && option.short) {
-        opts.alias[option.name] = option.short
+        opts.alias![option.name] = option.short
       }
     }
 
@@ -55,7 +55,7 @@ export class Command {
   option(short: string, help: string): ThisType<this>
   option(short: string, long: string, help: string): ThisType<this>
   option(short: string, long_or_help: string, _help?: string): ThisType<this> {
-    const long = _help ? long_or_help : null
+    const long = _help ? long_or_help : undefined
     const help = _help ?? long_or_help
 
     this.options.push({
@@ -69,7 +69,11 @@ export class Command {
 
   lines() {
     return [[this.name, this.about]].concat(
-      this.options.map(({ name, short, help }) => [name, short, help])
+      this.options.map(({ name, short, help }) => [
+        name,
+        short ?? '',
+        help ?? ''
+      ])
     )
   }
 
@@ -79,5 +83,5 @@ export class Command {
 }
 
 function strip(val?: string) {
-  return val ? val.replace(/^\-{1,}/, '') : val
+  return val ? val.replace(/^\-{1,}/, '') : ''
 }
