@@ -35,7 +35,8 @@ export class Program {
   }
 
   get defaultTask() {
-    return Object.keys(this.tasks).length == 1 ? this.tasks[0] : null
+    const keys = Object.keys(this.tasks)
+    return keys.length == 1 ? this.tasks[keys[0]] : null
   }
 
   addTask(task: Task): ThisType<this> {

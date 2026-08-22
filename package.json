@@ -1,10 +1,10 @@
 {
-  "name": "panko",
+  "name": "@pi-codes/panko",
   "main": "dist/index.js",
   "version": "1.0.0",
   "license": "MIT",
   "scripts": {
-    "build": "tsc --declaration"
+    "dist": "tsc --declaration"
   },
   "dependencies": {
     "minimist": "1.2.8"
