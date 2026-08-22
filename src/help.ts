@@ -1,4 +1,5 @@
 import { Command } from './command'
+import { renderUsage, renderCommand, renderOption } from './render'
 
 interface Config {
   name: string
@@ -35,26 +36,10 @@ class Help {
     lines.push('', 'Options:')
 
     for (const option of this.options) {
-      lines.push(renderOption(option, 10))
+      const [short, long, help] = option
+      lines.push(renderOption(short, long, help, 10))
     }
 
     return lines.join('\n')
   }
-}
-
-function renderUsage(programName: string, command?: string) {
-  return (command ?? false)
-    ? `Usage: ${programName} ${command} [options]`
-    : `Usage: ${programName} <command> [options]`
-}
-
-function renderCommand(names: string[], about: string, pad: number) {
-  return names.join(', ').padEnd(pad) + about
-}
-
-function renderOption(columns: string[], pad: number) {
-  const [short, name, help] = columns ?? ['', '']
-  const _short = short ? `-${short},` : '   '
-
-  return [_short, `--${name}`].join(' ').padEnd(pad) + help
 }
