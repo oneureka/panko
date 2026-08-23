@@ -1,4 +1,4 @@
-import { Opts, parseArgs } from './parser'
+import { ParseOpts, parseArgs } from './parser'
 import { ParsedOpts } from './command'
 import { Task } from './task'
 import { Help } from './help'
@@ -14,9 +14,9 @@ export class Program {
   readonly about: string
 
   verbose: boolean = false
-  _version?: string
-  _usage?: string
-  _opts: Opts
+  private _version?: string
+  private _usage?: string
+  private _opts: ParseOpts
 
   private tasks: Record<string, Task>
   private aliasMap: Record<string, string>
@@ -39,13 +39,13 @@ export class Program {
     return keys.length == 1 ? this.tasks[keys[0]] : null
   }
 
-  version(value: string): ThisType<this> {
-    this._version = value
+  version(version: string): ThisType<this> {
+    this._version = version
     return this
   }
 
-  usage(value: string): ThisType<this> {
-    this._usage = value
+  usage(usage: string): ThisType<this> {
+    this._usage = usage
     return this
   }
 
@@ -55,18 +55,27 @@ export class Program {
   }
 
   invoke(args: string[], opts: ParsedOpts) {
+    if (args.length === 0) {
+    }
+
     const task = this.lookup(args[0])
-    task && task.invoke(args, opts)
+
+    if (!task) {
+      process.exitCode = 2
+      console.error(`unknown command ${args[0]}`)
+    }
+
+    task.invoke(args, opts)
   }
 
   run() {
     const argv = process.argv.slice(2)
-    const { _: args, ...opts } = parseArgs(argv)
+    const parsed = parseArgs(argv)
 
     try {
       this.defaultTask
-        ? this.defaultTask.invoke(args, opts)
-        : this.invoke(args, opts)
+        ? this.defaultTask.invoke(argv, this._opts)
+        : this.invoke(parsed._, parsed)
     } catch (error) {
       process.exitCode = 1
       console.error(error)

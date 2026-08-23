@@ -1,4 +1,4 @@
-import { Opts } from './parser'
+import { ParseOpts } from './parser'
 
 export type CommandConfig = Config
 
@@ -37,7 +37,7 @@ export class Command {
     this.handler = config.handler
   }
 
-  setOpts(opts: Opts) {
+  setOpts(opts: ParseOpts) {
     for (const option of this.options) {
       if (option.name && option.short) {
         opts.alias![option.name] = option.short

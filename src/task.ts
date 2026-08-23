@@ -1,6 +1,5 @@
 import { type CommandConfig, Command } from './command'
-import { type ParsedOpts } from './command'
-import { parseArgs } from './parser'
+import { ParseOpts, parseArgs } from './parser'
 
 export type TaskConfig = Config & {
   commands: CommandConfig[]
@@ -33,16 +32,17 @@ export class Task {
     }
   }
 
-  invoke(args: string[], opts: ParsedOpts) {
-    const command = this.lookup(args[0])
+  invoke(argv: string[], opts: ParseOpts) {
+    const command = this.findCommand(argv[0])
 
     if (command) {
-      command.setOpts({})
-      command.run(args, opts)
+      opts = command.setOpts(opts)
+      const parsed = parseArgs(argv, opts)
+      command.run(parsed._, parsed)
     }
   }
 
-  private lookup(name: string) {
+  private findCommand(name: string) {
     return this.commands[name] ?? this.commands[this.aliasMap[name]]
   }
 }

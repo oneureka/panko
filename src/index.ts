@@ -1,7 +1,7 @@
 import { Program } from './program'
 export { Command } from './command'
 export { Task, defineTask } from './task'
-export { createProgram as program }
+export { createProgram as panko }
 
 function createProgram(name: string, about?: string) {
   const program = new Program({ name, about })
