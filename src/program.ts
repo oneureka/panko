@@ -1,6 +1,7 @@
 import { Opts, parseArgs } from './parser'
 import { ParsedOpts } from './command'
 import { Task } from './task'
+import { Help } from './help'
 
 interface Config {
   name: string
@@ -11,12 +12,11 @@ interface Config {
 export class Program {
   readonly name: string
   readonly about: string
-  readonly version: string
 
   verbose: boolean = false
-  single: boolean = false
-  parseOpts: Opts
-  _usage: string
+  _version?: string
+  _usage?: string
+  _opts: Opts
 
   private tasks: Record<string, Task>
   private aliasMap: Record<string, string>
@@ -24,12 +24,12 @@ export class Program {
 
   constructor(config: Config) {
     this.name = config.name
-    this.about = config.about
-    this.version = config.version
+    this.about = config.about ?? ''
+    this._version = config.version
     this.globalOptions = {}
     this.aliasMap = {}
     this.tasks = {}
-    this.parseOpts = {
+    this._opts = {
       alias: {}
     }
   }
@@ -37,6 +37,16 @@ export class Program {
   get defaultTask() {
     const keys = Object.keys(this.tasks)
     return keys.length == 1 ? this.tasks[keys[0]] : null
+  }
+
+  version(value: string): ThisType<this> {
+    this._version = value
+    return this
+  }
+
+  usage(value: string): ThisType<this> {
+    this._usage = value
+    return this
   }
 
   addTask(task: Task): ThisType<this> {
@@ -58,6 +68,7 @@ export class Program {
         ? this.defaultTask.invoke(args, opts)
         : this.invoke(args, opts)
     } catch (error) {
+      process.exitCode = 1
       console.error(error)
     }
   }

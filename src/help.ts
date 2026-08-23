@@ -1,5 +1,5 @@
-import { Command } from './command'
 import { renderUsage, renderCommand, renderOption } from './render'
+import { Command } from './command'
 
 interface Config {
   name: string
@@ -8,7 +8,7 @@ interface Config {
   options: string[][]
 }
 
-class Help {
+export class Help {
   readonly name: string
   readonly about: string
   readonly commands: Command[]
@@ -22,10 +22,9 @@ class Help {
   }
 
   render() {
-    const lines =
-      (this.about ?? false) ? [this.name + '-' + this.about] : [this.name]
+    const lines = this.about ? [this.name + ' - ' + this.about] : [this.name]
 
-    lines.push(renderUsage(this.name))
+    lines.push('', renderUsage(this.name))
     lines.push('', 'Commands:')
 
     for (const command of this.commands) {
