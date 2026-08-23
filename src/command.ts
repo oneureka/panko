@@ -37,7 +37,7 @@ export class Command {
     this.handler = config.handler
   }
 
-  merge(opts: Opts) {
+  setOpts(opts: Opts) {
     for (const option of this.options) {
       if (option.name && option.short) {
         opts.alias![option.name] = option.short
@@ -54,9 +54,11 @@ export class Command {
 
   option(short: string, help: string): ThisType<this>
   option(short: string, long: string, help: string): ThisType<this>
-  option(short: string, long_or_help: string, _help?: string): ThisType<this> {
-    const long = _help ? long_or_help : undefined
-    const help = _help ?? long_or_help
+  option(short: string, longOrHelp: string, help?: string): ThisType<this> {
+    const long = help ? longOrHelp : undefined
+    if (!help) {
+      help = longOrHelp
+    }
 
     this.options.push({
       name: strip(long),
@@ -67,14 +69,10 @@ export class Command {
     return this
   }
 
-  lines() {
-    return [[this.name, this.about]].concat(
-      this.options.map(({ name, short, help }) => [
-        name,
-        short ?? '',
-        help ?? ''
-      ])
-    )
+  optionRows() {
+    return this.options.map(({ name, short, help }) => {
+      return [short, name, help] as const
+    })
   }
 
   run(args: string[], opts: ParsedOpts) {

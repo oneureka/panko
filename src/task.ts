@@ -25,11 +25,11 @@ export class Task {
     this.aliasMap = {}
   }
 
-  add(command: Command) {
+  addCommand(command: Command) {
     this.commands[command.name] = command
 
-    for (const _alias of command.aliases) {
-      this.aliasMap[_alias] = command.name
+    for (const alias of command.aliases) {
+      this.aliasMap[alias] = command.name
     }
   }
 
@@ -37,7 +37,7 @@ export class Task {
     const command = this.lookup(args[0])
 
     if (command) {
-      command.merge({})
+      command.setOpts({})
       command.run(args, opts)
     }
   }
@@ -53,7 +53,7 @@ export function defineTask(config: TaskConfig): Task {
 
   if (Array.isArray(commands)) {
     for (const cfg of commands) {
-      task.add(new Command(cfg))
+      task.addCommand(new Command(cfg))
     }
   }
 

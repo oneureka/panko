@@ -1,9 +1,9 @@
-export function renderUsage(program: string, command?: string) {
+export function renderUsage(name: string, command?: string) {
   return command
-    ? command === program
-      ? `Usage: ${program} [options]`
-      : `Usage: ${program} ${command} [options]`
-    : `Usage: ${program} <command> [options]`
+    ? command === name
+      ? `Usage: ${name} [options]`
+      : `Usage: ${name} ${command} [options]`
+    : `Usage: ${name} <command> [options]`
 }
 
 export function renderCommand(names: string[], about: string, pad: number) {
@@ -16,11 +16,10 @@ export function renderOption(
   help: string,
   pad: number
 ) {
-  return (
-    [short ? `-${short},` : '   ', `--${long}`].join(' ').padEnd(pad) + help
-  )
+  const left = short ? `-${short}, --${long}` : `    --${long}`
+  return left.padEnd(pad) + help
 }
 
-export function renderVersion(program: string, version = 'unknown') {
-  return `${program}: version ${version}`
+export function renderVersion(name: string, version = 'unknown') {
+  return `${name}: version ${version}`
 }
