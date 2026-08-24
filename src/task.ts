@@ -1,5 +1,5 @@
 import { type CommandConfig, Command } from './command'
-import { ParseOpts, parseArgs } from './parser'
+import { ParseOpts, parse } from './parser'
 
 export type TaskConfig = Config & {
   commands: CommandConfig[]
@@ -13,6 +13,7 @@ interface Config {
 export class Task {
   readonly name: string
   readonly about: string
+  readonly command: Command
 
   private commands: Record<string, Command>
   private aliasMap: Record<string, string>
@@ -20,6 +21,12 @@ export class Task {
   constructor(config: Config) {
     this.name = config.name
     this.about = config.about ?? ''
+    this.command = new Command({
+      name: this.name,
+      about: this.about,
+      handler: () => {}
+    })
+
     this.commands = {}
     this.aliasMap = {}
   }
@@ -34,28 +41,16 @@ export class Task {
 
   invoke(argv: string[], opts: ParseOpts) {
     const command = this.findCommand(argv[0])
-
-    if (command) {
-      opts = command.setOpts(opts)
-      const parsed = parseArgs(argv, opts)
-      command.run(parsed._, parsed)
+    if (!command) {
+      return
     }
+
+    opts = command.setOpts(opts)
+    const parsed = parse(argv, opts)
+    command.run(parsed._, parsed)
   }
 
   private findCommand(name: string) {
     return this.commands[name] ?? this.commands[this.aliasMap[name]]
   }
-}
-
-export function defineTask(config: TaskConfig): Task {
-  const { name, about, commands } = config
-  const task = new Task({ name, about })
-
-  if (Array.isArray(commands)) {
-    for (const cfg of commands) {
-      task.addCommand(new Command(cfg))
-    }
-  }
-
-  return task
 }
