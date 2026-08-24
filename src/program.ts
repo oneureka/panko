@@ -1,4 +1,4 @@
-import { ParseOpts, parseArgs } from './parser'
+import { ParseOpts, parse } from './parser'
 import { ParsedOpts } from './command'
 import { Task } from './task'
 import { Help } from './help'
@@ -54,35 +54,36 @@ export class Program {
     return this
   }
 
-  invoke(args: string[], opts: ParsedOpts) {
-    if (args.length === 0) {
-    }
-
-    const task = this.lookup(args[0])
+  invoke(taskName: string, argv: string[]) {
+    const task = this.findTask(taskName)
 
     if (!task) {
-      process.exitCode = 2
-      console.error(`${this.name} unknown command '${args[0]}'`)
+      console.error(`${this.name}: unknown command '${taskName}'`)
+      process.exit(2)
     }
 
-    task.invoke(args, opts)
+    task.invoke(argv, this._opts)
   }
 
   run() {
     const argv = process.argv.slice(2)
-    const parsed = parseArgs(argv)
+    const parsed = parse(argv)
 
     try {
-      this.defaultTask
-        ? this.defaultTask.invoke(argv, this._opts)
-        : this.invoke(parsed._, parsed)
+      if (this.defaultTask) {
+        this.defaultTask.invoke(argv, this._opts)
+      } else {
+        if (parsed._[0]) {
+          this.invoke(parsed._[0], argv)
+        }
+      }
     } catch (error) {
-      process.exitCode = 1
       console.error(error)
+      process.exit(1)
     }
   }
 
-  private lookup(taskName: string) {
+  private findTask(taskName: string) {
     return this.tasks[taskName] ?? this.tasks[this.aliasMap[taskName]]
   }
 }
