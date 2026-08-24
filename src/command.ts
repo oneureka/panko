@@ -1,4 +1,4 @@
-import { ParseOpts } from './parser'
+import { parse } from './parser'
 
 export type CommandConfig = Config
 
@@ -25,9 +25,8 @@ export class Command {
   readonly name: string
   readonly about: string
   readonly aliases: string[]
-
-  private options: Option[]
-  private handler: Handler
+  readonly options: Option[]
+  readonly handler: Handler
 
   constructor(config: Config) {
     this.name = config.name
@@ -37,7 +36,7 @@ export class Command {
     this.handler = config.handler
   }
 
-  setOpts(opts: ParseOpts) {
+  setOpts(opts: parse.Opts) {
     for (const option of this.options) {
       if (option.name && option.short) {
         opts.alias![option.name] = option.short

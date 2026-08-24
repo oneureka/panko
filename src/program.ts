@@ -62,7 +62,7 @@ export class Program {
 
     if (!task) {
       process.exitCode = 2
-      console.error(`unknown command ${args[0]}`)
+      console.error(`${this.name} unknown command '${args[0]}'`)
     }
 
     task.invoke(args, opts)

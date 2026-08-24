@@ -1,7 +1,5 @@
-import parser from 'minimist'
+import parse from 'minimist'
 
-export type ParseOpts = parser.Opts
+export type ParseOpts = parse.Opts
 
-export function parseArgs(args: string[], opts?: ParseOpts) {
-  return parser(args, opts)
-}
+export { parse, parse as parseArgs }

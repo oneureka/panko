@@ -25,18 +25,23 @@ export class Help {
     const lines = this.about ? [this.name + ' - ' + this.about] : [this.name]
 
     lines.push('', renderUsage(this.name))
-    lines.push('', 'Commands:')
 
-    for (const command of this.commands) {
-      const names = [command.name].concat(command.aliases)
-      lines.push(renderCommand(names, command.about, 10))
+    if (this.commands.length > 0) {
+      lines.push('', 'Commands:')
+
+      for (const command of this.commands) {
+        const names = [command.name].concat(command.aliases)
+        lines.push(renderCommand(names, command.about, 10))
+      }
     }
 
-    lines.push('', 'Options:')
+    if (this.options.length > 0) {
+      lines.push('', 'Options:')
 
-    for (const option of this.options) {
-      const [short, long, help] = option
-      lines.push(renderOption(short, long, help, 10))
+      for (const option of this.options) {
+        const [short, long, help] = option
+        lines.push(renderOption(short, long, help, 10))
+      }
     }
 
     return lines.join('\n')
