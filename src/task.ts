@@ -1,4 +1,4 @@
-import { type CommandConfig, Command } from './command'
+import { Config as CommandConfig, Command } from './command'
 import { ParseOpts, parse } from './parser'
 
 export type TaskConfig = Config & {

@@ -1,8 +1,8 @@
-import { Command, CommandConfig } from './command'
-import { Task, TaskConfig } from './task'
+import { TaskConfig, Task } from './task'
+import { Command } from './command'
 import { Program } from './program'
 
-export function defineTask(config: TaskConfig): Task {
+export function defineTask(config: TaskConfig) {
   const { name, about, commands } = config
   const task = new Task({ name, about })
 

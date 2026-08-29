@@ -1,12 +1,10 @@
 import { parse } from './parser'
 
-export type CommandConfig = Config
-
 export type ParsedOpts = Record<string, any>
 
 export type Handler = (args: string[], opts: ParsedOpts) => void | Promise<void>
 
-interface Config {
+export interface Config {
   name: string
   about?: string
   aliases?: string[]
@@ -14,7 +12,7 @@ interface Config {
   handler: Handler
 }
 
-interface Option {
+export interface Option {
   name: string
   type?: unknown
   short?: string
@@ -55,13 +53,14 @@ export class Command {
   option(short: string, long: string, help: string): ThisType<this>
   option(short: string, longOrHelp: string, help?: string): ThisType<this> {
     const long = help ? longOrHelp : undefined
+
     if (!help) {
       help = longOrHelp
     }
 
     this.options.push({
-      name: strip(long),
-      short: strip(short),
+      name: stripDashes(long),
+      short: stripDashes(short),
       help
     })
 
@@ -69,9 +68,9 @@ export class Command {
   }
 
   optionRows() {
-    return this.options.map(({ name, short, help }) => {
-      return [short, name, help] as const
-    })
+    return this.options.map(
+      (option) => [option.short, option.name, option.help] as const
+    )
   }
 
   run(args: string[], opts: ParsedOpts) {
@@ -79,6 +78,6 @@ export class Command {
   }
 }
 
-function strip(val?: string) {
+export function stripDashes(val?: string) {
   return val ? val.replace(/^\-{1,}/, '') : ''
 }

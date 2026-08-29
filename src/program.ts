@@ -1,5 +1,6 @@
-import { ParseOpts, parse } from './parser'
-import { ParsedOpts } from './command'
+import { type ParseOpts, parse } from './parser'
+import { Option, stripDashes } from './command'
+import { Command, Handler } from './command'
 import { Task } from './task'
 import { Help } from './help'
 
@@ -13,14 +14,16 @@ export class Program {
   readonly name: string
   readonly about: string
 
-  verbose: boolean = false
   private _version?: string
   private _usage?: string
-  private _opts: ParseOpts
+
+  private verbose = false
+  private command?: Command
+  private parseOpts: ParseOpts
 
   private tasks: Record<string, Task>
   private aliasMap: Record<string, string>
-  private globalOptions: Record<string, any>
+  private globalOptions: Record<string, Option>
 
   constructor(config: Config) {
     this.name = config.name
@@ -29,14 +32,9 @@ export class Program {
     this.globalOptions = {}
     this.aliasMap = {}
     this.tasks = {}
-    this._opts = {
+    this.parseOpts = {
       alias: {}
     }
-  }
-
-  get defaultTask() {
-    const keys = Object.keys(this.tasks)
-    return keys.length == 1 ? this.tasks[keys[0]] : null
   }
 
   version(version: string): ThisType<this> {
@@ -46,6 +44,33 @@ export class Program {
 
   usage(usage: string): ThisType<this> {
     this._usage = usage
+    return this
+  }
+
+  option(short: string, long: string, help: string): ThisType<this> {
+    if (this.command) {
+      this.command.option(short, long, help)
+      return this
+    }
+
+    const key = stripDashes(short)
+
+    this.globalOptions[key] = {
+      name: stripDashes(long),
+      short: key,
+      help
+    }
+
+    return this
+  }
+
+  action(handler: Handler): ThisType<this> {
+    this.command = new Command({
+      name: this.name,
+      about: this.about,
+      handler
+    })
+
     return this
   }
 
@@ -62,26 +87,24 @@ export class Program {
       process.exit(2)
     }
 
-    task.invoke(argv, this._opts)
+    task.invoke(argv, this.parseOpts)
   }
 
   run() {
     const argv = process.argv.slice(2)
-    const parsed = parse(argv)
+    const { _: args } = parse(argv)
 
     try {
-      if (this.defaultTask) {
-        this.defaultTask.invoke(argv, this._opts)
-      } else {
-        if (parsed._[0]) {
-          this.invoke(parsed._[0], argv)
-        }
+      if (args[0]) {
+        this.invoke(args[0], argv)
       }
     } catch (error) {
       console.error(error)
       process.exit(1)
     }
   }
+
+  private setOpts() {}
 
   private findTask(taskName: string) {
     return this.tasks[taskName] ?? this.tasks[this.aliasMap[taskName]]
