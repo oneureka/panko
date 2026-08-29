@@ -95,6 +95,12 @@ export class Program {
     const { _: args } = parse(argv)
 
     try {
+      if (this.command) {
+        const parsed = parse(argv)
+        this.command.run(args, parsed)
+        return
+      }
+
       if (args[0]) {
         this.invoke(args[0], argv)
       }
